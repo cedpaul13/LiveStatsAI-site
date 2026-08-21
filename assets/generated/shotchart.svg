@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 530" width="920" height="530" role="img" aria-label="Shot chart DEMO-RSEQ">
+<style>:root{--ink:#12161f;--line:#8a93a6;--paper:#f7f8fa;--made:#1f9d6b;--miss:#d24a4a}@media (prefers-color-scheme: dark){:root{--ink:#e8ecf5;--line:#5d6478;--paper:#12161f}}.court{fill:var(--paper);stroke:var(--line);stroke-width:2}.mark{fill:none;stroke:var(--line);stroke-width:1.5}.made{fill:var(--made);fill-opacity:.85}.miss{stroke:var(--miss);stroke-width:2;fill:none}.label{fill:var(--ink);font:12px system-ui,sans-serif}</style>
+<rect class="court" x="40" y="40" width="840.0" height="450.0"/>
+<line class="mark" x1="460.0" y1="40" x2="460.0" y2="490"/>
+<circle class="mark" cx="460.0" cy="265.0" r="54.0"/>
+<circle class="mark" cx="832.75" cy="265.0" r="6.75"/>
+<circle class="mark" cx="832.75" cy="265.0" r="202.5" stroke-dasharray="4 4"/>
+<rect class="mark" x="706.0" y="191.5" width="174.0" height="147.0"/>
+<circle class="mark" cx="87.24999999999997" cy="265.0" r="6.75"/>
+<circle class="mark" cx="87.24999999999997" cy="265.0" r="202.5" stroke-dasharray="4 4"/>
+<rect class="mark" x="40.0" y="191.5" width="174.0" height="147.0"/>
+<circle class="made" cx="667.0" cy="418.0" r="6"><title>#14 A. Tremblay · P1 09:42 · 3PT · réussi</title></circle>
+<circle class="made" cx="82.00000000000001" cy="277.0" r="6"><title>#8 R. Dubois · P1 09:05 · 2PT · réussi</title></circle>
+<path class="miss" d="M727.0 193.0L739.0 205.0M739.0 193.0L727.0 205.0"><title>#7 S. Fortin · P1 08:24 · 2PT · manqué</title></path>
+<circle class="made" cx="844.0" cy="268.0" r="6"><title>#33 P. Lavoie · P1 08:20 · 2PT · réussi</title></circle>
+<circle class="made" cx="676.0" cy="57.999999999999986" r="6"><title>#4 M. Bergeron · P1 07:28 · 3PT · réussi</title></circle>
+<path class="miss" d="M202.0 352.0L214.0 364.0M214.0 352.0L202.0 364.0"><title>#12 C. Girard · P1 06:50 · 2PT · manqué</title></path>
+<circle class="made" cx="823.0" cy="229.0" r="6"><title>#22 J. Gagnon · P1 06:30 · 2PT · réussi</title></circle>
+<circle class="made" cx="250.0" cy="469.0" r="6"><title>#12 C. Girard · P1 05:40 · 3PT · réussi</title></circle>
+<path class="miss" d="M748.0 307.0L760.0 319.0M760.0 307.0L748.0 319.0"><title>#11 L. Caron · P1 05:10 · 2PT · manqué</title></path>
+<circle class="made" cx="72.99999999999999" cy="265.0" r="6"><title>#24 V. Pelletier · P1 04:50 · 2PT · réussi</title></circle>
+<circle class="made" cx="251.5" cy="102.99999999999999" r="6"><title>#3 K. Morin · P2 09:50 · 3PT · réussi</title></circle>
+<circle class="made" cx="832.0" cy="283.0" r="6"><title>#33 P. Lavoie · P2 09:30 · 2PT · réussi</title></circle>
+<text class="label" x="40" y="518">12 tirs localisés</text>
+</svg>

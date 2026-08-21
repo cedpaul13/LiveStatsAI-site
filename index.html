@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EIGEN LiveStatsAI</title>
+<meta name="description" content="Turn any basketball broadcast into structured live game intelligence.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="brand">EIGEN <span>LiveStatsAI</span></p>
+    <h1>Turn any basketball broadcast into structured live game intelligence.</h1>
+    <p class="lede">
+      Score, tireur, position du tir et shot chart, dérivés d’un journal vérifiable.
+      Vérification humaine uniquement quand le système n’est pas sûr.
+    </p>
+    <p class="principle">AI-first &middot; keyboard-first &middot; manual-safe</p>
+  </div>
+</header>
+
+<section class="wrap band">
+  <h2>Le pipeline</h2>
+  <ol class="pipeline">
+    <li><span class="n">1</span><strong>Upload / YouTube stream</strong><em>MP4 local ou diffusion, même contrat d’image</em></li>
+    <li><span class="n">2</span><strong>Live detection</strong><em>joueurs, ballon, panier, terrain</em></li>
+    <li><span class="n">3</span><strong>Score + shooter</strong><em>fusion des preuves : vision, PBP, tableau, règles</em></li>
+    <li><span class="n">4</span><strong>Shot location</strong><em>calibration terrain, valeur 2/3 déduite de la géométrie</em></li>
+    <li><span class="n">5</span><strong>Shot chart</strong><em>boxscore, play-by-play enrichi, surface d’efficacité</em></li>
+    <li class="human"><span class="n">6</span><strong>Human verification</strong><em>seulement quand les preuves ne tranchent pas</em></li>
+  </ol>
+</section>
+
+<section class="wrap band">
+  <h2>Match de démonstration</h2>
+  <p class="note" id="demo-meta">Chargement…</p>
+
+  <div class="scoreboard" id="scoreboard" hidden>
+    <div class="side">
+      <span class="abbr" id="home-abbr"></span>
+      <span class="pts" id="home-pts"></span>
+    </div>
+    <div class="meta"><span id="period"></span><span id="clock"></span></div>
+    <div class="side">
+      <span class="pts" id="visitor-pts"></span>
+      <span class="abbr" id="visitor-abbr"></span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-panel="panel-box">Boxscore</button>
+    <button role="tab" aria-selected="false" data-panel="panel-pbp">Play-by-play</button>
+    <button role="tab" aria-selected="false" data-panel="panel-shots">Shot chart</button>
+    <button role="tab" aria-selected="false" data-panel="panel-surface">Efficacité</button>
+  </div>
+
+  <div id="panel-box" class="panel" role="tabpanel">
+    <div class="table-scroll"><table id="box-table"><tbody></tbody></table></div>
+  </div>
+
+  <div id="panel-pbp" class="panel" role="tabpanel" hidden>
+    <ol class="pbp" id="pbp-list"></ol>
+  </div>
+
+  <div id="panel-shots" class="panel" role="tabpanel" hidden>
+    <figure><object id="shotchart" type="image/svg+xml" data="assets/generated/shotchart.svg"></object>
+      <figcaption>Tirs localisés. Un tir sans géométrie établie n’est pas placé.</figcaption></figure>
+  </div>
+
+  <div id="panel-surface" class="panel" role="tabpanel" hidden>
+    <figure><object id="surface" type="image/svg+xml" data="assets/generated/surface.svg"></object>
+      <figcaption id="surface-caption"></figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap band">
+  <h2>Ce que les autres shot charts ne disent pas</h2>
+  <div class="cards">
+    <article>
+      <h3>L’incertitude est affichée</h3>
+      <p>Un joueur à 2/3 du coin n’est pas « 67 % ». Chaque cellule porte son intervalle
+      crédible, et le verdict peut être <strong>indéterminé</strong> — ce qu’il est presque
+      partout sur un seul match.</p>
+    </article>
+    <article>
+      <h3>Un échantillon maigre est rétréci</h3>
+      <p>Trois sur trois se lit « légèrement au-dessus du prior, très incertain ». Le
+      rétrécissement bayésien décide de lui-même à partir de quelle quantité de données il
+      s’efface.</p>
+    </article>
+    <article>
+      <h3>Sélection et réussite séparées</h3>
+      <p>Ce qu’une équipe choisit de tirer et la façon dont elle le convertit sont deux
+      leviers différents. Ils sont mesurés séparément, avec l’incertitude sur le second.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap band">
+  <h2>Intégrité</h2>
+  <p>La vérité n’est jamais mise à jour en place. Chaque correction produit une révision, et
+  chaque ligne du journal contient le hachage de la précédente. Le rejeu reconstruit la partie
+  depuis zéro et la compare à l’état direct.</p>
+  <dl class="integrity" id="integrity"></dl>
+</section>
+
+<footer class="wrap">
+  <p>EIGEN LiveStatsAI &middot; produit autonome de la marque EIGEN, application cliente du
+  moteur <code>eigen.engine</code>.</p>
+  <p class="muted" id="footer-model"></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

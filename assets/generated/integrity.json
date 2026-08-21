@@ -1,0 +1,11 @@
+{
+  "chain_valid": true,
+  "records": 77,
+  "chain_error": null,
+  "reconciled": true,
+  "divergences": [],
+  "confident_cells": 0,
+  "total_cells": 271,
+  "coverage": 0.0,
+  "pending_review": 0
+}
