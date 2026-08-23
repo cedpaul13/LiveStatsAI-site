@@ -1,23 +1,41 @@
-/* EIGEN LiveStatsAI — static demo.
- *
- * Everything shown here was derived by the engine and written to assets/generated/ by
- * `livestats demo`. This file renders; it never computes a statistic.
- *
- * Two rules it must respect, the same two the API states:
- *   - null means unknown, never zero;
- *   - a verdict of "indéterminé" is displayed as such, never rounded into confidence.
+/* EIGEN LiveStatsAI static demo.
+ * The page renders projections exported by the engine. It never calculates a
+ * statistic or turns an uncertain observation into a fact.
  */
 (() => {
   "use strict";
 
   const DATA = "assets/generated/";
   const $ = (id) => document.getElementById(id);
-
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DISPLAY_LABELS = { rseq_university_2026: "RSEQ universitaire · 2026" };
   const fmt = {
     ratio: (made, attempted) => (attempted ? `${made}/${attempted}` : "—"),
-    signed: (value) => (value > 0 ? `+${value.toFixed(1)}` : value.toFixed(1)),
     pct: (value) => (value === null || value === undefined ? "—" : `${Math.round(value * 100)}%`),
   };
+
+  function displayLabel(identifier) {
+    return identifier ? (DISPLAY_LABELS[identifier] || identifier.replaceAll("_", " ")) : "—";
+  }
+
+  function text(id, value) {
+    const element = $(id);
+    if (element) element.textContent = value;
+  }
+
+  function animateMetric(id, value) {
+    const element = $(id);
+    if (!element) return;
+    element.textContent = value;
+    if (!reducedMotion) {
+      element.classList.remove("metric-pop");
+      requestAnimationFrame(() => element.classList.add("metric-pop"));
+    }
+  }
+
+  function describeEvent(line) {
+    return `${line.actor ? `${line.actor} · ` : ""}${line.description}`;
+  }
 
   function tabs() {
     const buttons = Array.from(document.querySelectorAll(".tabs button"));
@@ -32,61 +50,110 @@
     });
   }
 
+  function revealOnScroll() {
+    const items = Array.from(document.querySelectorAll("[data-reveal]"));
+    if (reducedMotion || !("IntersectionObserver" in window)) {
+      items.forEach((item) => item.classList.add("is-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    items.forEach((item) => observer.observe(item));
+  }
+
+  function headerDepth() {
+    const header = document.querySelector(".site-header");
+    const update = () => header.classList.toggle("is-scrolled", window.scrollY > 12);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+  }
+
   function scoreboard(game) {
     const [home, visitor] = game.teams;
-    $("home-abbr").textContent = home.abbreviation || "DOM";
-    $("visitor-abbr").textContent = visitor.abbreviation || "VIS";
-    $("home-pts").textContent = game.score.home;
-    $("visitor-pts").textContent = game.score.visitor;
-    $("period").textContent = `P${game.period}`;
-    $("clock").textContent = game.clock || "";
+    const homeAbbreviation = home.abbreviation || home.side || "DOM";
+    const visitorAbbreviation = visitor.abbreviation || visitor.side || "VIS";
+    text("home-abbr", homeAbbreviation);
+    text("visitor-abbr", visitorAbbreviation);
+    text("home-pts", game.score.home);
+    text("visitor-pts", game.score.visitor);
+    text("period", `P${game.period}`);
+    text("clock", game.clock || "--:--");
+    text("hero-period", `P${game.period} · ${game.clock || "--:--"}`);
+    text("hero-match", `${home.name || homeAbbreviation} vs ${visitor.name || visitorAbbreviation}`);
+    text("hero-home-score", game.score.home);
+    text("hero-visitor-score", game.score.visitor);
     $("scoreboard").hidden = false;
   }
 
+  function heroEvent(game) {
+    const events = game.play_by_play.filter((line) => line.actor || line.scoring);
+    if (!events.length) return;
+    let current = events.length - 1;
+    const render = () => {
+      const line = events[current];
+      text("hero-event", describeEvent(line));
+      text("hero-event-detail", line.detail || `${line.home_score} — ${line.visitor_score}`);
+      text("hero-event-status", line.scoring ? "Evenement etabli" : "Journal synchronise");
+    };
+    render();
+    if (!reducedMotion && events.length > 1) {
+      window.setInterval(() => {
+        current = current === 0 ? events.length - 1 : current - 1;
+        render();
+      }, 4400);
+    }
+  }
+
   const COLUMNS = [
-    ["MIN", (p) => p.minutes],
-    ["PTS", (p) => p.points],
-    ["FG", (p) => fmt.ratio(p.field_goals_made, p.field_goals_attempted)],
-    ["3PT", (p) => fmt.ratio(p.three_points_made, p.three_points_attempted)],
-    ["LF", (p) => fmt.ratio(p.free_throws_made, p.free_throws_attempted)],
-    ["REB", (p) => p.rebounds],
-    ["PD", (p) => p.assists],
-    ["INT", (p) => p.steals],
-    ["CTR", (p) => p.blocks],
-    ["PB", (p) => p.turnovers],
-    ["FTE", (p) => p.personal_fouls],
-    ["+/-", (p) => (p.plus_minus > 0 ? `+${p.plus_minus}` : p.plus_minus)],
+    ["MIN", (player) => player.minutes],
+    ["PTS", (player) => player.points],
+    ["FG", (player) => fmt.ratio(player.field_goals_made, player.field_goals_attempted)],
+    ["3PT", (player) => fmt.ratio(player.three_points_made, player.three_points_attempted)],
+    ["LF", (player) => fmt.ratio(player.free_throws_made, player.free_throws_attempted)],
+    ["REB", (player) => player.rebounds],
+    ["PD", (player) => player.assists],
+    ["INT", (player) => player.steals],
+    ["CTR", (player) => player.blocks],
+    ["PB", (player) => player.turnovers],
+    ["FTE", (player) => player.personal_fouls],
+    ["+/-", (player) => (player.plus_minus > 0 ? `+${player.plus_minus}` : player.plus_minus)],
   ];
 
   function played(player) {
-    return (
-      player.points || player.field_goals_attempted || player.free_throws_attempted ||
+    return player.points || player.field_goals_attempted || player.free_throws_attempted ||
       player.rebounds || player.assists || player.steals || player.blocks ||
-      player.turnovers || player.personal_fouls
-    );
+      player.turnovers || player.personal_fouls;
+  }
+
+  function th(value) {
+    const cell = document.createElement("th");
+    cell.textContent = value;
+    return cell;
   }
 
   function boxscore(game) {
     const body = document.querySelector("#box-table tbody");
     body.replaceChildren();
-
     game.teams.forEach((team) => {
       const head = document.createElement("tr");
       head.className = "team-head";
-      const cell = document.createElement("td");
-      cell.colSpan = COLUMNS.length + 1;
-      cell.textContent = `${team.name || team.side} (${team.abbreviation || team.side})`;
-      head.append(cell);
+      const headCell = document.createElement("td");
+      headCell.colSpan = COLUMNS.length + 1;
+      headCell.textContent = `${team.name || team.side} (${team.abbreviation || team.side})`;
+      head.append(headCell);
       body.append(head);
-
       const labels = document.createElement("tr");
       labels.append(th("Joueur"));
       COLUMNS.forEach(([label]) => labels.append(th(label)));
       body.append(labels);
-
       game.players
         .filter((player) => player.side === team.side && played(player))
-        .sort((a, b) => b.points - a.points)
+        .sort((first, second) => second.points - first.points)
         .forEach((player) => {
           const row = document.createElement("tr");
           const name = document.createElement("td");
@@ -102,131 +169,131 @@
     });
   }
 
-  function th(text) {
-    const cell = document.createElement("th");
-    cell.textContent = text;
-    return cell;
-  }
-
   function playByPlay(game) {
     const list = $("pbp-list");
     list.replaceChildren();
-    game.play_by_play
-      .slice()
-      .reverse()
-      .forEach((line) => {
-        const item = document.createElement("li");
-        if (line.scoring) item.classList.add("scoring");
-
-        const row = document.createElement("div");
-        row.className = "row";
-        const left = document.createElement("span");
-        left.innerHTML = line.actor
-          ? `<span class="who"></span> `
-          : "";
-        if (line.actor) left.querySelector(".who").textContent = line.actor;
-        left.append(line.description);
-        const when = document.createElement("span");
-        when.className = "when";
-        when.textContent = `P${line.period} ${line.clock || "--:--"}`;
-        row.append(left, when);
-        item.append(row);
-
-        if (line.detail) {
-          const detail = document.createElement("div");
-          detail.className = "detail";
-          detail.textContent = line.detail;
-          item.append(detail);
-        }
-        const score = document.createElement("div");
-        score.className = "score";
-        score.textContent = `${line.home_score} — ${line.visitor_score}`;
-        item.append(score);
-
-        if (line.actor_summary) {
-          const summary = document.createElement("div");
-          summary.className = "summary";
-          summary.textContent = line.actor_summary;
-          item.append(summary);
-        }
-        list.append(item);
-      });
+    game.play_by_play.slice().reverse().forEach((line) => {
+      const item = document.createElement("li");
+      if (line.scoring) item.classList.add("scoring");
+      const row = document.createElement("div");
+      row.className = "row";
+      const left = document.createElement("span");
+      if (line.actor) {
+        const actor = document.createElement("span");
+        actor.className = "who";
+        actor.textContent = `${line.actor} `;
+        left.append(actor);
+      }
+      left.append(line.description);
+      const when = document.createElement("span");
+      when.className = "when";
+      when.textContent = `P${line.period} ${line.clock || "--:--"}`;
+      row.append(left, when);
+      item.append(row);
+      if (line.detail) {
+        const detail = document.createElement("div");
+        detail.className = "detail";
+        detail.textContent = line.detail;
+        item.append(detail);
+      }
+      const score = document.createElement("div");
+      score.className = "score";
+      score.textContent = `${line.home_score} — ${line.visitor_score}`;
+      item.append(score);
+      list.append(item);
+    });
   }
 
   function analytics(game, integrity) {
     const model = game.analytics;
-    const caption = $("surface-caption");
     const parts = [];
     if (integrity && integrity.total_cells) {
-      parts.push(
-        `${integrity.confident_cells} cellules sur ${integrity.total_cells} se distinguent ` +
-          `de l’attendu (${fmt.pct(integrity.coverage)}).`
-      );
+      parts.push(`${integrity.confident_cells} cellules sur ${integrity.total_cells} se distinguent de l'attendu (${fmt.pct(integrity.coverage)}).`);
     }
-    parts.push("Le gris signifie « indéterminé » : l’intervalle contient encore l’attendu.");
-    if (model.model_is_placeholder) {
-      parts.push(
-        "Priors de calibration — ces chiffres ne sont pas des statistiques de ligue."
-      );
-    }
-    caption.textContent = parts.join(" ");
-
-    const footer = $("footer-model");
-    footer.textContent =
-      `Modèle ${model.model_id} · référence ligue ` +
-      `${model.league_points_per_attempt.toFixed(2)} points par tentative` +
-      (model.model_is_placeholder ? " · priors non ajustés sur des matchs réels" : "");
+    parts.push("Le gris signifie « indetermine » : l'intervalle contient encore l'attendu.");
+    if (model.model_is_placeholder) parts.push("Priors de calibration : ces chiffres ne sont pas des statistiques de ligue.");
+    text("surface-caption", parts.join(" "));
+    text("footer-model", `Modele ${displayLabel(model.model_id)} · reference ligue ${model.league_points_per_attempt.toFixed(2)} points par tentative${model.model_is_placeholder ? " · priors non ajustes sur des matchs reels" : ""}`);
+    text("footer-model", `Modele ${model.model_label || displayLabel(model.model_id)} · reference ligue ${model.league_points_per_attempt.toFixed(2)} points par tentative${model.model_is_placeholder ? " · priors non ajustes sur des matchs reels" : ""}`);
   }
 
   function integrityPanel(report) {
     const list = $("integrity");
     list.replaceChildren();
-    const rows = [
+    [
       ["Enregistrements au journal", report.records, null],
-      ["Chaîne de hachage", report.chain_valid ? "intacte" : "ROMPUE", report.chain_valid],
-      ["Rejeu réconcilié", report.reconciled ? "oui" : "NON", report.reconciled],
-      ["En attente de révision humaine", report.pending_review, null],
-    ];
-    rows.forEach(([label, value, ok]) => {
-      const dt = document.createElement("dt");
-      dt.textContent = label;
-      const dd = document.createElement("dd");
-      dd.textContent = value;
-      if (ok === true) dd.className = "ok";
-      if (ok === false) dd.className = "warn";
-      list.append(dt, dd);
+      ["Chaine de hachage", report.chain_valid ? "intacte" : "rompue", report.chain_valid],
+      ["Rejeu reconcilie", report.reconciled ? "oui" : "non", report.reconciled],
+      ["En attente de revision humaine", report.pending_review, null],
+    ].forEach(([label, value, ok]) => {
+      const term = document.createElement("dt");
+      term.textContent = label;
+      const detail = document.createElement("dd");
+      detail.textContent = value;
+      if (ok === true) detail.className = "ok";
+      if (ok === false) detail.className = "warn";
+      list.append(term, detail);
+    });
+  }
+
+  function liveStats(game, integrity) {
+    animateMetric("stat-shots", game.shots.length);
+    animateMetric("stat-events", game.play_by_play.length);
+    animateMetric("stat-review", integrity ? integrity.pending_review : "—");
+  }
+
+  const BIOMECH_STAGES = {
+    observe: ["01 · Observer", "Observer la sequence.", "La video fournit les reperes visibles : athlete, ballon, filet, terrain et horodatage.", [["REPERES", "2D"], ["BALLON", "SUIVI"], ["TERRAIN", "CALIBRE"]]],
+    reconstruct: ["02 · Reconstruire", "Reconstruire l'athlete en 3D.", "Les segments, les articulations et le centre de masse forment un modele spatial coherent.", [["EPAULE", "162°"], ["VITESSE CDM", "+3.4 m/s"], ["FLEXION GENOU", "96°"]]],
+    measure: ["03 · Mesurer", "Mesurer la chaine cinetique.", "Le temps, les angles et la vitesse decrivent le transfert de l'elan jusqu'au contact.", [["CONTACT", "0.18 s"], ["ELAN", "+3.4 m/s"], ["ANGLE", "46°"]]],
+    interpret: ["04 · Interpreter", "Presenter une preuve revisable.", "Le systeme presente les observations, leur confiance et leurs limites. La decision reste humaine.", [["CONFIANCE", "94%"], ["SOURCE", "VIDEO"], ["DECISION", "HUMAINE"]]],
+  };
+
+  function biomechControls() {
+    const frame = document.querySelector(".biomech-frame");
+    const buttons = Array.from(document.querySelectorAll(".biomech-controls button"));
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const [step, title, description, metrics] = BIOMECH_STAGES[button.dataset.stage];
+        frame.dataset.stage = button.dataset.stage;
+        buttons.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+        text("biomech-step", step);
+        text("biomech-title", title);
+        text("biomech-description", description);
+        [["bio-label-one", "bio-value-one"], ["bio-label-two", "bio-value-two"], ["bio-label-three", "bio-value-three"]].forEach(([label, value], index) => {
+          text(label, metrics[index][0]);
+          text(value, metrics[index][1]);
+        });
+      });
     });
   }
 
   async function load() {
-    const meta = $("demo-meta");
     try {
       const [game, integrity] = await Promise.all([
-        fetch(DATA + "game.json").then((r) => {
-          if (!r.ok) throw new Error(`game.json: ${r.status}`);
-          return r.json();
+        fetch(DATA + "game.json").then((response) => {
+          if (!response.ok) throw new Error(`game.json: ${response.status}`);
+          return response.json();
         }),
-        fetch(DATA + "integrity.json")
-          .then((r) => (r.ok ? r.json() : null))
-          .catch(() => null),
+        fetch(DATA + "integrity.json").then((response) => (response.ok ? response.json() : null)).catch(() => null),
       ]);
-
-      meta.textContent =
-        `${game.game_id} · règlement ${game.ruleset_id} · ` +
-        `${game.shots.length} tirs, ${game.play_by_play.length} actions`;
-
+      text("demo-meta", `${game.game_id} · ${displayLabel(game.ruleset_id)} · ${game.shots.length} tirs · ${game.play_by_play.length} actions`);
       scoreboard(game);
+      heroEvent(game);
+      liveStats(game, integrity);
       boxscore(game);
       playByPlay(game);
       analytics(game, integrity);
       if (integrity) integrityPanel(integrity);
-      tabs();
     } catch (error) {
-      meta.textContent =
-        "Données de démonstration absentes. Lancer `make demo` pour les générer.";
+      text("demo-meta", "Donnees de demonstration absentes. Lancer `make demo` pour les generer.");
       console.error(error);
     }
   }
 
+  tabs();
+  biomechControls();
+  revealOnScroll();
+  headerDepth();
   load();
 })();

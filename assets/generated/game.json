@@ -1617,6 +1617,7 @@
   "analytics": {
     "model_id": "rseq_university_2026",
     "model_is_placeholder": true,
+    "model_label": "RSEQ universitaire · 2026",
     "league_points_per_attempt": 1.02,
     "teams": [
       {

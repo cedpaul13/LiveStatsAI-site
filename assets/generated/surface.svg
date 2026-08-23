@@ -857,7 +857,7 @@ n effectif 6.6 · indéterminé</title></rect>
 <rect class="c-unknown" x="262" y="570" width="26" height="13"/>
 <text class="tick" x="294" y="581">indéterminé</text>
 <text class="note strong" x="28" y="616">0 cellules sur 271 se distinguent de l’attendu (0%)</text>
-<text class="note" x="28" y="632">modèle rseq_university_2026 · référence ligue 1.02 PPA · noyau 1.6 m</text>
+<text class="note" x="28" y="632">modèle RSEQ universitaire · 2026 · référence ligue 1.02 PPA · noyau 1.6 m</text>
 <text class="note warn" x="28" y="648">ATTENTION : priors de calibration — non ajustés sur des matchs réels</text>
 </g>
 </svg>
