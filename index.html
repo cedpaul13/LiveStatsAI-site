@@ -5,35 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EIGEN LiveStatsAI</title>
 <meta name="description" content="Turn any basketball broadcast into structured live game intelligence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<header class="hero">
+<header class="hero" id="top">
   <div class="wrap">
-    <p class="brand">EIGEN <span>LiveStatsAI</span></p>
-    <h1>Turn any basketball broadcast into structured live game intelligence.</h1>
+    <nav class="topbar" aria-label="Navigation principale">
+      <a class="brand" href="#top" aria-label="EIGEN LiveStatsAI, accueil"><span class="brand-lockup"><span class="brand-accent">E</span><span class="brand-word">IGEN</span></span><small>LiveStatsAI</small></a>
+      <div>
+        <a href="#match">Match</a>
+        <a href="#integrity-section">Intégrité</a>
+      </div>
+    </nav>
+    <p class="eyebrow">Spatial game intelligence / basketball</p>
+    <h1>LiveStatsAI <span>Le match, établi par les preuves.</span></h1>
     <p class="lede">
-      Score, tireur, position du tir et shot chart, dérivés d’un journal vérifiable.
-      Vérification humaine uniquement quand le système n’est pas sûr.
+      Une diffusion devient un état de match révisable : score, tireur, géométrie du tir et
+      contexte ne sont publiés que lorsque les preuves concordent.
     </p>
-    <p class="principle">AI-first &middot; keyboard-first &middot; manual-safe</p>
+    <p class="principle">Vision &rarr; fusion des preuves &rarr; journal r&eacute;visable &rarr; analyse spatiale</p>
   </div>
 </header>
 
-<section class="wrap band">
-  <h2>Le pipeline</h2>
+<section class="wrap band" id="product">
+  <p class="eyebrow">Du signal &agrave; la d&eacute;cision</p>
+  <h2>Un seul &eacute;tat du jeu, pas une suite de suppositions.</h2>
   <ol class="pipeline">
-    <li><span class="n">1</span><strong>Upload / YouTube stream</strong><em>MP4 local ou diffusion, même contrat d’image</em></li>
-    <li><span class="n">2</span><strong>Live detection</strong><em>joueurs, ballon, panier, terrain</em></li>
-    <li><span class="n">3</span><strong>Score + shooter</strong><em>fusion des preuves : vision, PBP, tableau, règles</em></li>
-    <li><span class="n">4</span><strong>Shot location</strong><em>calibration terrain, valeur 2/3 déduite de la géométrie</em></li>
-    <li><span class="n">5</span><strong>Shot chart</strong><em>boxscore, play-by-play enrichi, surface d’efficacité</em></li>
-    <li class="human"><span class="n">6</span><strong>Human verification</strong><em>seulement quand les preuves ne tranchent pas</em></li>
+    <li><span class="n">01</span><strong>Candidate</strong><em>La vision rel&egrave;ve joueurs, ballon, panier et g&eacute;om&eacute;trie dans un rep&egrave;re commun.</em></li>
+    <li><span class="n">02</span><strong>&Eacute;tablit</strong><em>Vision, tableau, play-by-play et r&egrave;gles se confrontent avant qu'un fait soit &eacute;crit.</em></li>
+    <li><span class="n">03</span><strong>S'abstient</strong><em>Une preuve ambigu&euml; ne devient pas une statistique : elle rejoint la file de r&eacute;vision humaine.</em></li>
+    <li><span class="n">04</span><strong>Projette</strong><em>Le m&ecirc;me journal produit score, boxscore, shot chart et surface d'efficacit&eacute;.</em></li>
   </ol>
 </section>
 
-<section class="wrap band">
+<section class="wrap band" id="match">
   <h2>Match de démonstration</h2>
   <p class="note" id="demo-meta">Chargement…</p>
 
@@ -75,7 +84,7 @@
   </div>
 </section>
 
-<section class="wrap band">
+<section class="wrap band" id="integrity-section">
   <h2>Ce que les autres shot charts ne disent pas</h2>
   <div class="cards">
     <article>
